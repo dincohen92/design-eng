@@ -1,0 +1,8 @@
+{
+  "name": "figma-github-sync",
+  "version": "1.0.0",
+  "description": "Turn Figma comments into GitHub issues and reply in each Figma thread when the fix ships.",
+  "license": "MIT",
+  "homepage": "https://github.com/PlanWithCoCo/figma-github-sync",
+  "repository": "https://github.com/PlanWithCoCo/figma-github-sync"
+}
