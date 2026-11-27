@@ -10,7 +10,7 @@ A Claude Code plugin that turns Figma comments into GitHub issues and closes the
 ## Install
 
 ```
-/plugin marketplace add PlanWithCoCo/figma-github-sync
+/plugin marketplace add dincohen92/figma-github-sync
 /plugin install figma-github-sync@figma-github-sync
 ```
 
