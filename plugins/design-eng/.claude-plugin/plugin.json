@@ -1,0 +1,8 @@
+{
+  "name": "design-eng",
+  "version": "2.0.0",
+  "description": "Design engineering skills: turn Figma comments into GitHub issues, and copy a website's pages into Figma.",
+  "license": "MIT",
+  "homepage": "https://github.com/dincohen92/design-eng",
+  "repository": "https://github.com/dincohen92/design-eng"
+}

@@ -1,4 +1,4 @@
-// Figma comments <-> GitHub issues, for the figma-sync skill.
+// Figma comments <-> GitHub issues, for the design-eng:sync-comments skill.
 //
 // A Figma comment thread carries its own tracking state through replies that
 // start with a marker:
@@ -10,12 +10,12 @@
 // file_comments:write, plus file_content:read so issues can name the file and
 // frame (Figma > Settings > Security > Personal access tokens). Looked up in the
 // shell environment, then in the project's env file: "envFile" in
-// .claude/figma-sync.json if set, otherwise .env.local, then .env.
+// .claude/design-eng.json if set, otherwise .env.local, then .env.
 //
 //   node figma-comments.mjs list [<fileKey|url> ...]
 //       Prints JSON: every unresolved top-level comment, its replies, the
 //       commented node's name and a deep link, and its tracking status.
-//       With no keys, reads the files listed in .claude/figma-sync.json
+//       With no keys, reads the files listed in .claude/design-eng.json
 //       in the current directory.
 //   node figma-comments.mjs reply <fileKey|url> <commentId> <message>
 //       Replies in the comment's thread.
@@ -24,14 +24,14 @@ import { existsSync, readFileSync } from "node:fs";
 
 const API = "https://api.figma.com/v1";
 
-// Project config: .claude/figma-sync.json ->
+// Project config: .claude/design-eng.json ->
 //   { "files": [{ "name": "...", "key": "..." }], "envFile": ".env" (optional) }
+// .claude/figma-sync.json is the name used before the plugin was renamed.
 function readConfig() {
-  try {
-    return JSON.parse(readFileSync(".claude/figma-sync.json", "utf8"));
-  } catch {
-    return null;
+  for (const path of [".claude/design-eng.json", ".claude/figma-sync.json"]) {
+    if (existsSync(path)) return JSON.parse(readFileSync(path, "utf8"));
   }
+  return null;
 }
 const config = readConfig();
 
@@ -48,7 +48,7 @@ function loadToken() {
 
 const token = loadToken();
 if (!token) {
-  console.error("FIGMA_TOKEN not found in the environment or the project's env file. Add FIGMA_TOKEN=... to .env (or set envFile in .claude/figma-sync.json).");
+  console.error("FIGMA_TOKEN not found in the environment or the project's env file. Add FIGMA_TOKEN=... to .env (or set envFile in .claude/design-eng.json).");
   process.exit(1);
 }
 
@@ -69,9 +69,9 @@ function fileKey(arg) {
 }
 
 function configuredKeys() {
-  if (!config) throw new Error("No file keys given and no .claude/figma-sync.json in this directory.");
+  if (!config) throw new Error("No file keys given and no .claude/design-eng.json in this directory.");
   const keys = (config.files || []).map((f) => f.key).filter(Boolean);
-  if (!keys.length) throw new Error(".claude/figma-sync.json lists no files.");
+  if (!keys.length) throw new Error(".claude/design-eng.json lists no files.");
   return keys;
 }
 

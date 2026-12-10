@@ -1,9 +1,9 @@
 ---
-name: figma-sync
-description: Turn Figma comments into tracked GitHub issues and close the loop when fixes ship. Pulls unresolved comments from the project's Figma files, groups them into bug and feature issues for the user to approve, files them with label `figma`, and replies in each Figma thread with the issue link, then later with the PR that shipped it. Use when asked to sync Figma, check Figma comments or feedback, or file issues from Figma.
+name: sync-comments
+description: Turn Figma comments into tracked GitHub issues and close the loop when fixes ship. Pulls unresolved comments from the project's Figma files, groups them into bug and feature issues for the user to approve, files them with label `figma`, and replies in each Figma thread with the issue link, then later with the PR that shipped it. Use when asked to sync Figma comments, check Figma comments or feedback, or file issues from Figma.
 ---
 
-# Figma sync
+# Sync comments
 
 The user comments on a Figma frame (point and click). This skill makes each comment a tracked change:
 
@@ -19,17 +19,17 @@ The Figma thread shows where each comment stands, and the issue links back to th
 
 ## Setup (once per machine, once per project)
 
-**Token.** The script needs `FIGMA_TOKEN`: a Figma personal access token with `file_comments:read`, `file_comments:write` and `file_content:read` (Figma > Settings > Security). It looks in the shell environment, then the project's env file (`envFile` in `.claude/figma-sync.json` if set, otherwise `.env.local`, then `.env`). If it isn't found, ask the user to add `FIGMA_TOKEN=...` to their env file themselves, and check that file is gitignored.
+**Token.** The script needs `FIGMA_TOKEN`: a Figma personal access token with `file_comments:read`, `file_comments:write` and `file_content:read` (Figma > Settings > Security). It looks in the shell environment, then the project's env file (`envFile` in `.claude/design-eng.json` if set, otherwise `.env.local`, then `.env`). If it isn't found, ask the user to add `FIGMA_TOKEN=...` to their env file themselves, and check that file is gitignored.
 
 Token rules: never print, echo or log the token, and never put it in a command line, issue, comment, commit, or any file other than the user's env file. Don't open the env file to read it; the script loads it.
 
-**Project files.** Tracked Figma files live in `.claude/figma-sync.json` at the project root:
+**Project files.** Tracked Figma files live in `.claude/design-eng.json` at the project root:
 
 ```json
 { "files": [{ "name": "Design guide", "key": "<fileKey>" }], "envFile": ".env" }
 ```
 
-`envFile` is optional. If the config is missing, ask the user for the Figma file URL(s) and create it. The key is the part after `/design/` in the URL (after `/branch/` for a branch). Add a file when the user points at a new one.
+`envFile` is optional. Projects set up before the rename may still have `.claude/figma-sync.json`; the script reads it if `.claude/design-eng.json` is missing. The `sync-pages` skill keeps its settings in the same file, under `pages`. If the config is missing, ask the user for the Figma file URL(s) and create it. The key is the part after `/design/` in the URL (after `/branch/` for a branch). Add a file when the user points at a new one.
 
 **Label.** `gh label create figma --color F24E1E --description "From a Figma comment" 2>/dev/null || true`
 
@@ -52,7 +52,7 @@ Use labels the repo already has (`gh label list`); don't invent new ones beyond 
 node "<base dir>/scripts/figma-comments.mjs" list > "<scratch dir>/figma.json"
 ```
 
-With no arguments it reads `.claude/figma-sync.json`; file keys or URLs can also be passed directly. Every unresolved top-level thread has a `status`:
+With no arguments it reads `.claude/design-eng.json`; file keys or URLs can also be passed directly. Every unresolved top-level thread has a `status`:
 - `new`: not triaged yet
 - `tracked`: has an issue; check whether it's closed (step 5)
 - `shipped` / `skipped`: done; ignore
